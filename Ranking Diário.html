@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ranking Metas Diárias - Lojas</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-deep: #0a0c14;
+  --bg-card: #12152180;
+  --border-subtle: rgba(255,255,255,0.06);
+  --text-primary: #f0f2ff;
+  --text-secondary: #8b90b0;
+  --text-muted: #555a78;
+  --gold: #ffc940;
+  --gold-glow: rgba(255,201,64,0.25);
+  --silver: #b0c4de;
+  --bronze: #cd8a5c;
+  --accent-green: #2ecc71;
+  --accent-green-glow: rgba(46,204,113,0.2);
+  --accent-red: #e74c5a;
+  --accent-red-glow: rgba(231,76,90,0.15);
+  --accent-yellow: #f0c040;
+  --accent-blue: #5b8cff;
+  --gradient-green: linear-gradient(135deg, #2ecc71, #27ae60);
+  --gradient-red: linear-gradient(135deg, #e74c5a, #c0392b);
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:var(--bg-deep); color:var(--text-primary); font-family:'Outfit',sans-serif; min-height:100vh; overflow-x:hidden; }
+body::before { content:''; position:fixed; top:-50%; left:-50%; width:200%; height:200%;
+  background: radial-gradient(ellipse at 20% 50%,rgba(91,140,255,.06) 0%,transparent 50%),
+              radial-gradient(ellipse at 80% 20%,rgba(255,201,64,.04) 0%,transparent 50%),
+              radial-gradient(ellipse at 50% 80%,rgba(46,204,113,.04) 0%,transparent 50%);
+  animation:bgDrift 20s ease-in-out infinite alternate; z-index:0; pointer-events:none; }
+@keyframes bgDrift { 0%{transform:translate(0,0) rotate(0)} 100%{transform:translate(-2%,-2%) rotate(3deg)} }
+
+.container { position:relative; z-index:1; max-width:1200px; margin:0 auto; padding:30px 24px 60px; }
+
+/* HEADER */
+.header { text-align:center; margin-bottom:40px; animation:fadeDown .8s ease-out; }
+.header-badge { display:inline-flex; align-items:center; gap:8px; background:rgba(91,140,255,.1); border:1px solid rgba(91,140,255,.2); border-radius:100px; padding:6px 18px; font-size:12px; font-weight:600; letter-spacing:1.5px; text-transform:uppercase; color:var(--accent-blue); margin-bottom:20px; }
+.header-badge .dot { width:7px; height:7px; background:var(--accent-green); border-radius:50%; animation:pulse 2s ease-in-out infinite; }
+.header h1 { font-size:clamp(28px,5vw,52px); font-weight:900; letter-spacing:-1.5px; line-height:1.15; padding-bottom:4px; background:linear-gradient(135deg,#f0f2ff,#8b90b0); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+.header h1 span { background:linear-gradient(135deg,var(--gold),#ff9f1a); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+.header-sub { font-size:15px; color:var(--text-secondary); margin-top:10px; }
+.header-date { font-family:'DM Sans',sans-serif; font-size:13px; color:var(--text-muted); margin-top:6px; }
+
+/* FOOTER STATUS */
+.refresh-countdown { font-family:'DM Sans',sans-serif; font-size:11px; color:var(--text-muted); margin-top:4px; }
+
+/* SUMMARY */
+.summary-row { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:16px; margin-bottom:36px; }
+.summary-card { background:var(--bg-card); backdrop-filter:blur(20px); border:1px solid var(--border-subtle); border-radius:16px; padding:20px 22px; animation:fadeUp .6s ease-out both; }
+.summary-card:nth-child(1){animation-delay:.1s} .summary-card:nth-child(2){animation-delay:.2s} .summary-card:nth-child(3){animation-delay:.3s} .summary-card:nth-child(4){animation-delay:.4s}
+.summary-label { font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:1.2px; color:var(--text-muted); margin-bottom:8px; }
+.summary-value { font-size:26px; font-weight:800; font-family:'DM Sans',sans-serif; letter-spacing:-.5px; }
+.summary-value.green{color:var(--accent-green)} .summary-value.gold{color:var(--gold)} .summary-value.red{color:var(--accent-red)} .summary-value.blue{color:var(--accent-blue)}
+.summary-detail { font-size:12px; color:var(--text-muted); margin-top:4px; }
+
+/* PODIUM */
+.podium-section { margin-bottom:44px; animation:fadeUp .8s ease-out .3s both; }
+.section-title { font-size:15px; font-weight:700; text-transform:uppercase; letter-spacing:2px; color:var(--text-muted); margin-bottom:24px; display:flex; align-items:center; gap:10px; }
+.section-title::after { content:''; flex:1; height:1px; background:linear-gradient(90deg,var(--border-subtle),transparent); }
+.podium { display:flex; justify-content:center; align-items:flex-end; gap:16px; padding:20px 0; }
+.podium-item { display:flex; flex-direction:column; align-items:center; text-align:center; transition:transform .3s; cursor:default; }
+.podium-item:hover { transform:translateY(-6px); }
+.podium-avatar { width:64px; height:64px; border-radius:18px; display:flex; align-items:center; justify-content:center; font-size:28px; font-weight:900; margin-bottom:10px; position:relative; }
+.podium-item.first .podium-avatar { width:80px; height:80px; background:linear-gradient(135deg,rgba(255,201,64,.2),rgba(255,159,26,.1)); border:2px solid rgba(255,201,64,.4); color:var(--gold); font-size:34px; box-shadow:0 0 30px var(--gold-glow); }
+.podium-item.second .podium-avatar { background:linear-gradient(135deg,rgba(176,196,222,.15),rgba(176,196,222,.05)); border:2px solid rgba(176,196,222,.3); color:var(--silver); }
+.podium-item.third .podium-avatar { background:linear-gradient(135deg,rgba(205,138,92,.15),rgba(205,138,92,.05)); border:2px solid rgba(205,138,92,.3); color:var(--bronze); }
+.podium-crown { position:absolute; top:-18px; font-size:22px; animation:crownBounce 2s ease-in-out infinite; }
+@keyframes crownBounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-4px)} }
+.podium-name { font-size:15px; font-weight:700; color:var(--text-primary); margin-bottom:4px; max-width:130px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.podium-pct { font-family:'DM Sans',sans-serif; font-size:20px; font-weight:700; margin-bottom:2px; }
+.podium-item.first .podium-pct{color:var(--gold)} .podium-item.second .podium-pct{color:var(--silver)} .podium-item.third .podium-pct{color:var(--bronze)}
+.podium-sold { font-size:11px; color:var(--text-muted); }
+.podium-block { width:110px; border-radius:12px 12px 0 0; margin-top:12px; }
+.podium-item.first .podium-block { height:120px; background:linear-gradient(180deg,rgba(255,201,64,.25),rgba(255,201,64,.05)); border:1px solid rgba(255,201,64,.2); border-bottom:none; }
+.podium-item.second .podium-block { height:90px; background:linear-gradient(180deg,rgba(176,196,222,.15),rgba(176,196,222,.03)); border:1px solid rgba(176,196,222,.15); border-bottom:none; }
+.podium-item.third .podium-block { height:65px; background:linear-gradient(180deg,rgba(205,138,92,.15),rgba(205,138,92,.03)); border:1px solid rgba(205,138,92,.15); border-bottom:none; }
+
+/* RANKING */
+.ranking-section { animation:fadeUp .8s ease-out .5s both; }
+.ranking-list { display:flex; flex-direction:column; gap:8px; }
+/* RANKING TABLE */
+.ranking-section { animation:fadeUp .8s ease-out .5s both; }
+.ranking-list { display:flex; flex-direction:column; gap:10px; }
+
+.ranking-header { display:grid; grid-template-columns:220px 1fr 1fr 1fr 1fr; padding:0 24px 14px 28px; }
+.ranking-header span { font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:1.5px; color:var(--text-muted); }
+.rh-loja { padding-left:16px; }
+.rh-center { text-align:center; }
+
+.ranking-row { display:grid; grid-template-columns:220px 1fr 1fr 1fr 1fr; align-items:center; background:var(--bg-card); backdrop-filter:blur(12px); border:1px solid var(--border-subtle); border-radius:14px; padding:22px 24px; transition:all .3s; cursor:default; animation:fadeUp .5s ease-out both; position:relative; overflow:hidden; }
+.ranking-row::before { content:''; position:absolute; left:0; top:0; bottom:0; width:5px; border-radius:14px 0 0 14px; }
+.ranking-row.status-green::before { background:var(--accent-green); box-shadow:0 0 12px var(--accent-green-glow); }
+.ranking-row.status-yellow::before { background:var(--accent-yellow); }
+.ranking-row.status-red::before { background:var(--accent-red); box-shadow:0 0 12px var(--accent-red-glow); }
+.ranking-row:hover { border-color:rgba(255,255,255,.12); background:rgba(18,21,33,.9); transform:translateX(4px); }
+
+.store-cell { display:flex; align-items:center; gap:14px; padding-left:16px; }
+.store-name { font-size:18px; font-weight:700; color:var(--text-primary); }
+.rank-number { font-family:'DM Sans',sans-serif; font-size:22px; font-weight:800; color:var(--text-muted); }
+.ranking-row:nth-child(1) .rank-number{color:var(--gold)} .ranking-row:nth-child(2) .rank-number{color:var(--silver)} .ranking-row:nth-child(3) .rank-number{color:var(--bronze)}
+
+.meta-cell, .vendido-cell { font-family:'DM Sans',sans-serif; font-size:17px; color:var(--text-secondary); text-align:center; }
+.vendido-cell { font-weight:700; color:var(--text-primary); }
+
+.pct-cell { display:flex; flex-direction:column; align-items:center; gap:5px; }
+.pct-value { font-family:'DM Sans',sans-serif; font-size:20px; font-weight:800; }
+.pct-value.green{color:var(--accent-green)} .pct-value.yellow{color:var(--accent-yellow)} .pct-value.red{color:var(--accent-red)}
+.pct-bar { width:70px; height:5px; background:rgba(255,255,255,.06); border-radius:100px; overflow:hidden; }
+.pct-bar-fill { height:100%; border-radius:100px; transition:width 1.5s cubic-bezier(.22,1,.36,1); width:0; }
+.pct-bar-fill.green { background:var(--accent-green); }
+.pct-bar-fill.yellow { background:var(--accent-yellow); }
+.pct-bar-fill.red { background:var(--accent-red); }
+
+.status-cell { text-align:center; }
+
+.status-badge { display:inline-block; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.8px; padding:6px 14px; border-radius:6px; white-space:nowrap; }
+.status-badge.hit { background:rgba(46,204,113,.15); color:var(--accent-green); border:1px solid rgba(46,204,113,.25); }
+.status-badge.near { background:rgba(240,192,64,.15); color:var(--accent-yellow); border:1px solid rgba(240,192,64,.25); }
+.status-badge.miss { background:rgba(231,76,90,.12); color:var(--accent-red); border:1px solid rgba(231,76,90,.2); }
+
+/* FOOTER */
+.footer { text-align:center; margin-top:48px; padding-top:24px; border-top:1px solid var(--border-subtle); animation:fadeUp .8s ease-out 1.2s both; }
+.footer p { font-size:12px; color:var(--text-muted); }
+.footer .update-info { font-family:'DM Sans',sans-serif; font-size:11px; color:var(--text-muted); margin-top:6px; }
+
+/* ANIMATIONS */
+@keyframes fadeDown { from{opacity:0;transform:translateY(-20px)} to{opacity:1;transform:translateY(0)} }
+@keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+@keyframes pulse { 0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(46,204,113,.5)} 50%{opacity:.6;box-shadow:0 0 0 6px rgba(46,204,113,0)} }
+
+/* RESPONSIVE */
+@media(max-width:800px){
+  .ranking-header{grid-template-columns:120px 1fr 1fr 1fr 1fr; font-size:9px; padding:0 14px 8px 18px;}
+  .ranking-row{grid-template-columns:120px 1fr 1fr 1fr 1fr;padding:14px 14px;}
+  .store-name{font-size:13px} .rank-number{font-size:12px} .meta-cell,.vendido-cell{font-size:12px}
+  .pct-value{font-size:13px} .pct-bar{width:40px} .status-badge{font-size:8px;padding:3px 6px}
+  .podium{gap:10px} .podium-block{width:85px} .podium-name{font-size:13px;max-width:85px} .summary-row{grid-template-columns:1fr 1fr}
+}
+@media(max-width:500px){
+  .podium{flex-direction:column;align-items:center} .podium-block{display:none}
+  .ranking-header{display:none}
+  .ranking-row{grid-template-columns:1fr 1fr; gap:8px;}
+  .store-cell{grid-column:1/-1} .pct-bar{display:none}
+  .container{padding:20px 14px 40px}
+}
+</style>
+</head>
+<body>
+<div class="container" id="app">
+  <div class="header">
+    <div class="header-badge"><span class="dot"></span> Atualização em tempo real</div>
+    <h1>Ranking <span>Meta Diária</span></h1>
+    <p class="header-date" id="current-date"></p>
+  </div>
+
+  <!-- Status discreto no footer -->
+
+  <div class="summary-row" id="summary-row"></div>
+
+  <div class="podium-section">
+    <div class="section-title">🏆 Top 3 do dia</div>
+    <div class="podium" id="podium"></div>
+  </div>
+
+  <div class="ranking-section">
+    <div class="section-title">📋 Ranking por Atingimento</div>
+    <div class="ranking-header">
+      <span class="rh-loja">Loja</span>
+      <span class="rh-center">Meta Diária</span>
+      <span class="rh-center">Vendido Hoje</span>
+      <span class="rh-center">% da Meta</span>
+      <span class="rh-center">Status</span>
+    </div>
+    <div class="ranking-list" id="ranking-list"></div>
+  </div>
+
+  <div class="footer">
+    <p>Sistema de Acompanhamento de Metas — Lojas</p>
+    <p class="update-info" id="update-time"></p>
+    <p class="update-info" id="data-source" style="margin-top:4px"></p>
+    <p class="update-info" id="countdown"></p>
+  </div>
+</div>
+
+<script>
+// ╔═══════════════════════════════════════════════════════════╗
+// ║  👇 COLE O LINK DA SUA PLANILHA AQUI (entre as aspas)    ║
+// ╚═══════════════════════════════════════════════════════════╝
+const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSec02dZgMt9VoFcVIuB9wfdtWtPEVkPB2R_1PsJHT2125sk3rTmF1XhWNDBadmfgQBloOgtMZq4YLK/pub?gid=2055510937&single=true&output=csv";
+
+// ╔═══════════════════════════════════════════════════════════╗
+// ║  ⏱️  ATUALIZAÇÃO AUTOMÁTICA A CADA X MINUTOS              ║
+// ╚═══════════════════════════════════════════════════════════╝
+const REFRESH_MINUTES = 3;
+
+// ╔═══════════════════════════════════════════════════════════╗
+// ║  ⚠️  NÃO MEXA EM NADA ABAIXO DESTA LINHA                 ║
+// ╚═══════════════════════════════════════════════════════════╝
+
+const fallbackData = [
+  {loja:"Barreiras",metaMensal:270000,totalVendido:144525.17,valorRestante:125474.83,diasUteis:12,metaDiaria:10456.24,vendidoHoje:6805},
+  {loja:"Cariacica",metaMensal:450000,totalVendido:171920.03,valorRestante:278079.97,diasUteis:12,metaDiaria:23173.33,vendidoHoje:5880},
+  {loja:"Itabuna",metaMensal:390000,totalVendido:175448,valorRestante:214552,diasUteis:12,metaDiaria:17879.33,vendidoHoje:12278},
+  {loja:"Laranjeiras",metaMensal:270000,totalVendido:97491,valorRestante:172509,diasUteis:12,metaDiaria:14375.75,vendidoHoje:1100},
+  {loja:"Linhares",metaMensal:250000,totalVendido:88778,valorRestante:161222,diasUteis:12,metaDiaria:13435.17,vendidoHoje:2200},
+  {loja:"Montserrat",metaMensal:200000,totalVendido:66160.99,valorRestante:133839.01,diasUteis:14,metaDiaria:9559.93,vendidoHoje:0},
+  {loja:"Moxuara",metaMensal:250000,totalVendido:153789.02,valorRestante:96210.98,diasUteis:14,metaDiaria:6872.21,vendidoHoje:0},
+  {loja:"Praia da Costa",metaMensal:135000,totalVendido:56497.98,valorRestante:78502.02,diasUteis:14,metaDiaria:5607.29,vendidoHoje:50},
+  {loja:"São Mateus",metaMensal:450000,totalVendido:151140.95,valorRestante:298859.05,diasUteis:12,metaDiaria:24904.92,vendidoHoje:60},
+  {loja:"Serra",metaMensal:250000,totalVendido:116189.85,valorRestante:133810.15,diasUteis:14,metaDiaria:9557.87,vendidoHoje:0},
+  {loja:"Teixeira de Freitas",metaMensal:200000,totalVendido:112969,valorRestante:87031,diasUteis:12,metaDiaria:7252.58,vendidoHoje:15},
+];
+
+// ===== PARSER CSV =====
+function parseCSV(csv) {
+  const lines = csv.trim().split('\n');
+  const data = [];
+  for (let i = 1; i < lines.length; i++) {
+    const row = []; let cur = ''; let inQ = false;
+    const line = lines[i].replace(/\r/g, '');
+    for (const ch of line) {
+      if (ch === '"') { inQ = !inQ; continue; }
+      if (ch === ',' && !inQ) { row.push(cur.trim()); cur = ''; continue; }
+      cur += ch;
+    }
+    row.push(cur.trim());
+    const p = s => { if(!s) return 0; return parseFloat(s.replace('R$','').replace(/\./g,'').replace(',','.').replace(/\s/g,'').replace('-',''))||0; };
+    if (row.length >= 7 && row[0] && row[0] !== 'LOJA') {
+      data.push({ loja:row[0].trim(), metaMensal:p(row[1]), totalVendido:p(row[2]), valorRestante:p(row[3]), diasUteis:parseInt(row[4])||0, metaDiaria:p(row[5]), vendidoHoje:p(row[6]) });
+    }
+  }
+  return data;
+}
+
+// ===== FETCH COM TIMEOUT =====
+async function tryFetch(url, ms) {
+  const c = new AbortController();
+  const t = setTimeout(() => c.abort(), ms || 10000);
+  try { const r = await fetch(url,{signal:c.signal}); clearTimeout(t); if(!r.ok) throw new Error('HTTP '+r.status); return await r.text(); }
+  catch(e) { clearTimeout(t); throw e; }
+}
+
+// ===== BUSCA DADOS (múltiplas tentativas para contornar CORS) =====
+async function fetchData() {
+  const srcEl = document.getElementById('data-source');
+  if (!SHEET_CSV_URL || SHEET_CSV_URL.includes('COLE_AQUI')) {
+    srcEl.innerHTML = '📋 Modo demonstração — <strong>cole o link do Sheets</strong> no código';
+    return fallbackData;
+  }
+  srcEl.textContent = '⏳ Conectando ao Google Sheets...';
+
+  const attempts = [
+    { label:'direto',  url: SHEET_CSV_URL + '&_t=' + Date.now() },
+    { label:'proxy 1', url: 'https://corsproxy.io/?' + encodeURIComponent(SHEET_CSV_URL) },
+    { label:'proxy 2', url: 'https://api.allorigins.win/raw?url=' + encodeURIComponent(SHEET_CSV_URL) },
+    { label:'proxy 3', url: 'https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(SHEET_CSV_URL) },
+  ];
+
+  for (const a of attempts) {
+    try {
+      srcEl.textContent = '⏳ Tentando via ' + a.label + '...';
+      const text = await tryFetch(a.url, 12000);
+      if (text.trim().startsWith('<') || text.length < 30) { console.warn(a.label+': HTML ou vazio'); continue; }
+      const data = parseCSV(text);
+      if (data && data.length > 0) {
+        srcEl.innerHTML = '✅ Conectado ao <strong>Google Sheets</strong> via ' + a.label + ' — atualiza a cada ' + REFRESH_MINUTES + ' min';
+        console.log('✅ ' + a.label + ': ' + data.length + ' lojas carregadas');
+        return data;
+      }
+    } catch(e) { console.warn('❌ '+a.label+':',e.message); }
+  }
+  srcEl.innerHTML = '⚠️ Conexão falhou — dados de backup<br><small style="color:#555a78">Verifique: Arquivo → Compartilhar → Publicar na Web (CSV)</small>';
+  return fallbackData;
+}
+
+// ===== FORMATAÇÃO =====
+const fmt = v => v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const colorCls = p => p>=100?'green':p>=70?'yellow':'red';
+const calcPct = s => s.metaDiaria<=0?0:Math.min((s.vendidoHoje/s.metaDiaria)*100,200);
+
+// ===== RENDER =====
+function render(data) {
+  const ranked = data.map(s=>({...s,pct:calcPct(s)})).sort((a,b)=>b.pct-a.pct);
+  const now = new Date();
+  document.getElementById('current-date').textContent = now.toLocaleDateString('pt-BR',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  document.getElementById('update-time').textContent = 'Última atualização: '+now.toLocaleTimeString('pt-BR');
+
+  const totVH = ranked.reduce((s,r)=>s+r.vendidoHoje,0);
+  const totMD = ranked.reduce((s,r)=>s+r.metaDiaria,0);
+  const avg = ranked.length? ranked.reduce((s,r)=>s+r.pct,0)/ranked.length :0;
+  const hits = ranked.filter(r=>r.pct>=100).length;
+
+  document.getElementById('summary-row').innerHTML = `
+    <div class="summary-card"><div class="summary-label">Vendas Hoje</div><div class="summary-value blue">${fmt(totVH)}</div><div class="summary-detail">de ${fmt(totMD)} meta total</div></div>
+    <div class="summary-card"><div class="summary-label">Atingimento Médio</div><div class="summary-value ${colorCls(avg)}">${avg.toFixed(1)}%</div><div class="summary-detail">média de todas as lojas</div></div>
+    <div class="summary-card"><div class="summary-label">Lojas na Meta</div><div class="summary-value green">${hits}/${ranked.length}</div><div class="summary-detail">${hits>0?'bateram a meta diária':'nenhuma bateu a meta hoje'}</div></div>
+    <div class="summary-card"><div class="summary-label">Melhor Performance</div><div class="summary-value gold">${ranked[0]?.loja||'—'}</div><div class="summary-detail">${ranked[0]?ranked[0].pct.toFixed(1)+'% da meta diária':''}</div></div>`;
+
+  const t3=ranked.slice(0,3), po=[t3[1],t3[0],t3[2]], pc=['second','first','third'], md=['🥈','🥇','🥉'];
+  let pH='';
+  po.forEach((s,i)=>{ if(!s) return;
+    pH+=`<div class="podium-item ${pc[i]}"><div class="podium-avatar">${pc[i]==='first'?'<span class="podium-crown">👑</span>':''}${md[i]}</div><div class="podium-name">${s.loja}</div><div class="podium-pct">${s.pct.toFixed(1)}%</div><div class="podium-sold">${fmt(s.vendidoHoje)}</div><div class="podium-block"></div></div>`;
+  });
+  document.getElementById('podium').innerHTML=pH;
+
+  let rH='';
+  ranked.forEach((s,i)=>{
+    const c=colorCls(s.pct), pc2=Math.min(s.pct,100);
+    const badge = s.pct>=100 ? '<span class="status-badge hit">✓ Meta</span>'
+                : s.pct>=70  ? '<span class="status-badge near">Próximo</span>'
+                :              '<span class="status-badge miss">✕ Crítico</span>';
+    rH+=`<div class="ranking-row status-${c}" style="animation-delay:${.55+i*.05}s">
+      <div class="store-cell"><div class="rank-number">#${i+1}</div><div class="store-name">${s.loja}</div></div>
+      <div class="meta-cell">${fmt(s.metaDiaria)}</div>
+      <div class="vendido-cell">${fmt(s.vendidoHoje)}</div>
+      <div class="pct-cell"><div class="pct-value ${c}">${s.pct.toFixed(1)}%</div><div class="pct-bar"><div class="pct-bar-fill ${c}" data-width="${pc2}"></div></div></div>
+      <div class="status-cell">${badge}</div>
+    </div>`;
+  });
+  document.getElementById('ranking-list').innerHTML=rH;
+
+  requestAnimationFrame(()=>{ setTimeout(()=>{ document.querySelectorAll('.pct-bar-fill').forEach(b=>{b.style.width=b.dataset.width+'%';}); },300); });
+
+}
+
+// ===== AUTO-REFRESH COM COUNTDOWN =====
+let nextRefresh = 0;
+
+function startCountdown() {
+  nextRefresh = Date.now() + REFRESH_MINUTES*60*1000;
+  const el = document.getElementById('countdown');
+  const tick = () => {
+    const rem = Math.max(0, Math.ceil((nextRefresh-Date.now())/1000));
+    el.textContent = '🔄 Próxima atualização em '+Math.floor(rem/60)+':'+String(rem%60).padStart(2,'0');
+  };
+  tick();
+  setInterval(tick, 1000);
+}
+
+async function init() { const d = await fetchData(); render(d); }
+
+(async function loop() {
+  await init();
+  startCountdown();
+  setInterval(async()=>{ await init(); nextRefresh=Date.now()+REFRESH_MINUTES*60*1000; }, REFRESH_MINUTES*60*1000);
+})();
+</script>
+</body>
+</html>
